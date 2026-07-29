@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puyo Puyo — Versus</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #12121f;
+    --panel: #1d1d33;
+    --edge: #34345c;
+    --text: #e8e8f5;
+    --dim: #9a9ac0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: radial-gradient(ellipse at top, #1c1c38, var(--bg));
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    user-select: none;
+  }
+  h1 {
+    font-size: 26px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, #ff5c8a, #ffd23e, #4dd07a, #4da6ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { color: var(--dim); font-size: 13px; margin-bottom: 14px; }
+  .arena { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .side {
+    background: var(--panel);
+    border: 2px solid var(--edge);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+  }
+  .side h2 { font-size: 15px; margin-bottom: 6px; }
+  .p1 h2 { color: #ff7aa2; }
+  .p2 h2 { color: #6cb8ff; }
+  canvas.board { background: #0b0b16; border-radius: 6px; display: block; }
+  .info { width: 110px; display: flex; flex-direction: column; gap: 10px; }
+  .info .label { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .info .value { font-size: 20px; font-weight: 600; }
+  .info canvas { background: #0b0b16; border-radius: 6px; }
+  .incoming { min-height: 22px; font-size: 18px; letter-spacing: 1px; color: #ff5c5c; }
+  .controls { color: var(--dim); font-size: 12px; line-height: 1.7; margin-top: 4px; }
+  kbd {
+    background: #2c2c4d;
+    border: 1px solid #45457a;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-family: inherit;
+  }
+  .fullscreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 8, 16, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    z-index: 10;
+  }
+  .fullscreen.show { display: flex; }
+  #overlay .big { font-size: 44px; font-weight: 700; }
+  #overlay .hint { color: var(--dim); font-size: 16px; }
+  .lobby-card {
+    background: var(--panel);
+    border: 2px solid var(--edge);
+    border-radius: 16px;
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    max-width: 440px;
+  }
+  .lobby-card button {
+    width: 100%;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    background: #2c2c4d;
+    border: 2px solid #45457a;
+    border-radius: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s;
+  }
+  .lobby-card button:hover { background: #38386a; transform: translateY(-1px); }
+  #hostArea { width: 100%; display: none; flex-direction: column; gap: 10px; }
+  #hostArea.show { display: flex; }
+  .linkRow { display: flex; gap: 8px; }
+  #inviteLink {
+    flex: 1;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: #0b0b16;
+    border: 1px solid #45457a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    user-select: all;
+  }
+  #btnCopy { width: auto !important; font-size: 14px !important; padding: 8px 14px !important; }
+  .status { color: var(--dim); font-size: 14px; min-height: 20px; }
+  .note { color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>PUYO PUYO VS</h1>
+<div class="subtitle" id="subtitle">Pop 4+ of a color &mdash; chain reactions send ojama to your opponent!</div>
+
+<div class="arena">
+  <div class="side p1">
+    <div>
+      <h2 id="p1Title">PLAYER 1</h2>
+      <canvas id="p1Board" class="board" width="288" height="576"></canvas>
+      <div class="controls" id="p1Controls">
+        <kbd>A</kbd>/<kbd>D</kbd> move &nbsp; <kbd>W</kbd> rotate &nbsp; <kbd>S</kbd> drop
+      </div>
+    </div>
+    <div class="info">
+      <div><div class="label">Next</div><canvas id="p1Next" width="80" height="140"></canvas></div>
+      <div><div class="label">Score</div><div class="value" id="p1Score">0</div></div>
+      <div><div class="label">Best Chain</div><div class="value" id="p1Chain">0</div></div>
+      <div><div class="label">Incoming</div><div class="incoming" id="p1Incoming"></div></div>
+    </div>
+  </div>
+
+  <div class="side p2">
+    <div>
+      <h2 id="p2Title">PLAYER 2</h2>
+      <canvas id="p2Board" class="board" width="288" height="576"></canvas>
+      <div class="controls" id="p2Controls">
+        <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move &nbsp; <kbd>&uarr;</kbd> rotate &nbsp; <kbd>&darr;</kbd> drop
+      </div>
+    </div>
+    <div class="info">
+      <div><div class="label">Next</div><canvas id="p2Next" width="80" height="140"></canvas></div>
+      <div><div class="label">Score</div><div class="value" id="p2Score">0</div></div>
+      <div><div class="label">Best Chain</div><div class="value" id="p2Chain">0</div></div>
+      <div><div class="label">Incoming</div><div class="incoming" id="p2Incoming"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="lobby" class="fullscreen show">
+  <div class="lobby-card">
+    <h1>PUYO PUYO VS</h1>
+    <div id="lobbyButtons" style="display:flex;flex-direction:column;gap:10px;width:100%">
+      <button id="btnLocal">&#127918; Local 2-Player (same keyboard)</button>
+      <button id="btnHost">&#127760; Play Online &mdash; Create Invite Link</button>
+    </div>
+    <div id="hostArea">
+      <div class="note">Send this link to your friend. The game starts when they open it:</div>
+      <div class="linkRow">
+        <input id="inviteLink" readonly>
+        <button id="btnCopy">Copy</button>
+      </div>
+    </div>
+    <div class="status" id="lobbyStatus"></div>
+  </div>
+</div>
+
+<div id="overlay" class="fullscreen">
+  <div class="big" id="winnerText"></div>
+  <div class="hint">Press <kbd>R</kbd> to play again</div>
+</div>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------- shared ----
+
+const held = new Set();
+window.addEventListener("keydown", e => {
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code)) e.preventDefault();
+  held.add(e.code);
+  if (e.code === "KeyR" && gameOver && started) {
+    if (net.online) net.send({ type: "restart" });
+    restart();
+    return;
+  }
+  if (started && !gameOver) for (const p of players) p.onKey(e);
+});
+window.addEventListener("keyup", e => held.delete(e.code));
+window.addEventListener("blur", () => held.clear());
+
+function mixColor(hex, target, t) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = shift => Math.round(((n >> shift) & 255) * (1 - t) + target * t);
+  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
+}
+const lighten = (hex, t) => mixColor(hex, 255, t);
+const darken = (hex, t) => mixColor(hex, 0, t);
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Outgoing ojama first cancels your own incoming garbage, the rest is sent.
+function sendAttack(from, points) {
+  const cancel = Math.min(from.incoming, points);
+  from.incoming -= cancel;
+  points -= cancel;
+  if (points <= 0) return;
+  if (net.online) {
+    if (from.controlled) net.send({ type: "attack", points });
+  } else {
+    from.opponent.incoming += points;
+  }
+}
+
+let started = false;
+let gameOver = false;
+function declareWinner(loser) {
+  if (gameOver) return;
+  gameOver = true;
+  if (net.online && loser.controlled) net.send({ type: "dead" });
+  document.getElementById("winnerText").textContent = loser.opponent.name + " WINS!";
+  document.getElementById("overlay").classList.add("show");
+}
+
+// ------------------------------------------------------------ puyo board ----
+
+const COLS = 6, ROWS = 13, HIDDEN = 1, CELL = 48;
+const COLORS = ["#ff5c8a", "#4dd07a", "#4da6ff", "#ffd23e"];
+const OJAMA = -1;
+const MAX_OJAMA_DROP = 30;
+
+function makePuyo(name, ids, keymaps) {
+  return {
+    name,
+    keymaps,           // array of { left, right, rot, down }; empty = remote-controlled
+    controlled: keymaps.length > 0,
+    canvas: document.getElementById(ids.board),
+    nextCanvas: document.getElementById(ids.next),
+    scoreEl: document.getElementById(ids.score),
+    chainEl: document.getElementById(ids.chain),
+    incomingEl: document.getElementById(ids.incoming),
+    opponent: null,
+    board: [],
+    pair: null,          // { x, y, rot, colors: [axis, child] }  rot: 0 up, 1 right, 2 down, 3 left
+    queue: [],
+    fallTimer: 0,
+    state: "falling",    // falling | settling | clearing | dead
+    stateTimer: 0,
+    clearing: [],
+    chain: 0,
+    attackPoints: 0,
+    score: 0,
+    bestChain: 0,
+    incoming: 0,
+    alive: true,
+
+    reset() {
+      this.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      this.queue = [];
+      this.fallTimer = 0;
+      this.state = "falling";
+      this.stateTimer = 0;
+      this.clearing = [];
+      this.chain = 0;
+      this.attackPoints = 0;
+      this.score = 0;
+      this.bestChain = 0;
+      this.incoming = 0;
+      this.alive = true;
+      this.pair = null;
+      if (this.controlled) this.spawn();
+    },
+
+    randomPair() {
+      return [
+        Math.floor(Math.random() * COLORS.length),
+        Math.floor(Math.random() * COLORS.length),
+      ];
+    },
+
+    spawn() {
+      while (this.queue.length < 3) this.queue.push(this.randomPair());
+      const colors = this.queue.shift();
+      this.pair = { x: 2, y: 1, rot: 0, colors };
+      if (!this.free(2, 1) || !this.free(2, 0)) {
+        this.alive = false;
+        this.state = "dead";
+        declareWinner(this);
+      }
+    },
+
+    free(x, y) {
+      if (x < 0 || x >= COLS || y >= ROWS) return false;
+      if (y < 0) return true;
+      return this.board[y][x] === null;
+    },
+
+    childOffset(rot) {
+      return [[0, -1], [1, 0], [0, 1], [-1, 0]][rot];
+    },
+
+    pairCells(p) {
+      const [dx, dy] = this.childOffset(p.rot);
+      return [[p.x, p.y], [p.x + dx, p.y + dy]];
+    },
+
+    pairFits(p) {
+      return this.pairCells(p).every(([x, y]) => this.free(x, y));
+    },
+
+    tryMove(dx, dy) {
+      const p = { ...this.pair, x: this.pair.x + dx, y: this.pair.y + dy };
+      if (this.pairFits(p)) { this.pair = p; return true; }
+      return false;
+    },
+
+    tryRotate() {
+      const rot = (this.pair.rot + 1) % 4;
+      // no offset, then kick away from the wall/stack, then kick up (floor rotate)
+      for (const [kx, ky] of [[0, 0], [-this.childOffset(rot)[0], 0], [0, -this.childOffset(rot)[1]]]) {
+        const p = { ...this.pair, rot, x: this.pair.x + kx, y: this.pair.y + ky };
+        if (this.pairFits(p)) { this.pair = p; return; }
+      }
+    },
+
+    onKey(e) {
+      if (!this.controlled || this.state !== "falling" || !this.alive) return;
+      for (const k of this.keymaps) {
+        if (e.code === k.left) this.tryMove(-1, 0);
+        if (e.code === k.right) this.tryMove(1, 0);
+        if (e.code === k.rot && !e.repeat) this.tryRotate();
+      }
+    },
+
+    softDropHeld() {
+      return this.keymaps.some(k => held.has(k.down));
+    },
+
+    lockPair() {
+      for (let i = 0; i < 2; i++) {
+        const [x, y] = this.pairCells(this.pair)[i];
+        if (y >= 0) this.board[y][x] = this.pair.colors[i];
+      }
+      this.pair = null;
+      this.chain = 0;
+      this.attackPoints = 0;
+      this.state = "settling";
+      this.stateTimer = 0;
+    },
+
+    applyGravity() {
+      for (let x = 0; x < COLS; x++) {
+        let write = ROWS - 1;
+        for (let y = ROWS - 1; y >= 0; y--) {
+          if (this.board[y][x] !== null) {
+            if (write !== y) {
+              this.board[write][x] = this.board[y][x];
+              this.board[y][x] = null;
+            }
+            write--;
+          }
+        }
+      }
+    },
+
+    findMatches() {
+      const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      const cleared = [];
+      for (let y = HIDDEN; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = this.board[y][x];
+          if (c === null || c === OJAMA || seen[y][x]) continue;
+          const group = [];
+          const stack = [[x, y]];
+          seen[y][x] = true;
+          while (stack.length) {
+            const [cx, cy] = stack.pop();
+            group.push([cx, cy]);
+            for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nx = cx + dx, ny = cy + dy;
+              if (nx < 0 || nx >= COLS || ny < HIDDEN || ny >= ROWS) continue;
+              if (!seen[ny][nx] && this.board[ny][nx] === c) {
+                seen[ny][nx] = true;
+                stack.push([nx, ny]);
+              }
+            }
+          }
+          if (group.length >= 4) cleared.push(...group);
+        }
+      }
+      if (!cleared.length) return [];
+      // ojama adjacent to a cleared group pops too
+      const inCleared = new Set(cleared.map(([x, y]) => x + "," + y));
+      const ojama = [];
+      for (const [x, y] of cleared) {
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+          const key = nx + "," + ny;
+          if (this.board[ny][nx] === OJAMA && !inCleared.has(key)) {
+            inCleared.add(key);
+            ojama.push([nx, ny]);
+          }
+        }
+      }
+      return cleared.concat(ojama);
+    },
+
+    dropOjama(count) {
+      const cols = shuffle([0, 1, 2, 3, 4, 5]);
+      for (let i = 0; i < count; i++) {
+        const x = cols[i % COLS];
+        for (let y = ROWS - 1; y >= 0; y--) {
+          if (this.board[y][x] === null) { this.board[y][x] = OJAMA; break; }
+        }
+      }
+    },
+
+    update(dt) {
+      if (!this.alive || !this.controlled) return;
+
+      if (this.state === "falling") {
+        const interval = this.softDropHeld() ? 45 : 750;
+        this.fallTimer += dt;
+        if (this.fallTimer >= interval) {
+          this.fallTimer = 0;
+          if (!this.tryMove(0, 1)) this.lockPair();
+        }
+        return;
+      }
+
+      this.stateTimer += dt;
+
+      if (this.state === "settling") {
+        if (this.stateTimer < 120) return;
+        this.stateTimer = 0;
+        this.applyGravity();
+        const matches = this.findMatches();
+        if (matches.length) {
+          this.chain++;
+          this.bestChain = Math.max(this.bestChain, this.chain);
+          this.clearing = matches;
+          this.state = "clearing";
+          const popped = matches.filter(([x, y]) => this.board[y][x] !== OJAMA).length;
+          this.attackPoints += popped + (this.chain - 1) * 6;
+          this.score += popped * 10 * this.chain;
+        } else {
+          // chain finished: send attack, then take any pending garbage
+          if (this.attackPoints > 0) sendAttack(this, this.attackPoints);
+          this.attackPoints = 0;
+          if (this.incoming > 0) {
+            this.dropOjama(Math.min(this.incoming, MAX_OJAMA_DROP));
+            this.incoming = Math.max(0, this.incoming - MAX_OJAMA_DROP);
+          }
+          this.spawn();
+          if (this.alive) {
+            this.state = "falling";
+            this.fallTimer = 0;
+          }
+        }
+        return;
+      }
+
+      if (this.state === "clearing") {
+        if (this.stateTimer < 320) return;
+        for (const [x, y] of this.clearing) this.board[y][x] = null;
+        this.clearing = [];
+        this.state = "settling";
+        this.stateTimer = 0;
+      }
+    },
+
+    snapshot() {
+      return {
+        board: this.board,
+        pair: this.pair,
+        queue: this.queue.slice(0, 2),
+        state: this.state,
+        clearing: this.clearing,
+        score: this.score,
+        bestChain: this.bestChain,
+        incoming: this.incoming,
+      };
+    },
+
+    applySnapshot(s) {
+      this.board = s.board;
+      this.pair = s.pair;
+      this.queue = s.queue;
+      this.state = s.state;
+      this.clearing = s.clearing;
+      this.score = s.score;
+      this.bestChain = s.bestChain;
+      this.incoming = s.incoming;
+    },
+
+    drawPuyo(ctx, x, y, color, cell, flash) {
+      const px = x * cell + cell / 2;
+      const py = y * cell + cell / 2;
+      const r = cell / 2 - 2;
+      const base = color === OJAMA ? "#8b8ba6" : COLORS[color];
+
+      // squishy body: slightly wider than tall
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(1.06, 0.98);
+      const body = ctx.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.15, 0, 0, r * 1.15);
+      body.addColorStop(0, flash ? "#ffffff" : lighten(base, 0.55));
+      body.addColorStop(0.55, flash ? "#ffffff" : base);
+      body.addColorStop(1, flash ? "#ffffff" : darken(base, 0.25));
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = body;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, r * 0.09);
+      ctx.strokeStyle = flash ? "#ffffff" : darken(base, 0.4);
+      ctx.stroke();
+
+      if (!flash) {
+        // glossy shine
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.38, -r * 0.48, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.fill();
+
+        if (color !== OJAMA) {
+          // big cute eyes: white ovals, dark pupils, sparkles
+          for (const sx of [-1, 1]) {
+            const ex = sx * r * 0.34, ey = -r * 0.05;
+            ctx.beginPath();
+            ctx.ellipse(ex, ey, r * 0.26, r * 0.34, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.lineWidth = r * 0.05;
+            ctx.strokeStyle = "rgba(0,0,0,0.25)";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(ex, ey + r * 0.06, r * 0.14, r * 0.2, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#2b2440";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ex - r * 0.05, ey - r * 0.03, r * 0.06, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+          // little smile
+          ctx.beginPath();
+          ctx.arc(0, r * 0.38, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.lineWidth = r * 0.08;
+          ctx.lineCap = "round";
+          ctx.strokeStyle = darken(base, 0.45);
+          ctx.stroke();
+          // blush spots
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.62, r * 0.22, r * 0.13, r * 0.08, 0, 0, Math.PI * 2);
+          ctx.ellipse(r * 0.62, r * 0.22, r * 0.13, r * 0.08, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.fill();
+        } else {
+          // ojama: X eyes and a wobbly frown
+          ctx.strokeStyle = "#3a3a52";
+          ctx.lineWidth = r * 0.09;
+          ctx.lineCap = "round";
+          for (const sx of [-1, 1]) {
+            const ex = sx * r * 0.34, ey = -r * 0.08, s = r * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s);
+            ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(0, r * 0.55, r * 0.2, 1.2 * Math.PI, 1.8 * Math.PI);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    },
+
+    draw() {
+      const ctx = this.canvas.getContext("2d");
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      const flashOn = Math.floor(performance.now() / 80) % 2 === 0;
+      const clearingSet = new Set(this.clearing.map(([x, y]) => x + "," + y));
+
+      // death marker on the spawn column
+      ctx.fillStyle = "#3a2030";
+      ctx.fillRect(2 * CELL + CELL / 2 - 5, 4, 10, 10);
+
+      for (let y = HIDDEN; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = this.board[y][x];
+          if (c === null || c === undefined) continue;
+          const flash = clearingSet.has(x + "," + y) && flashOn;
+          this.drawPuyo(ctx, x, y - HIDDEN, c, CELL, flash);
+        }
+      }
+
+      if (this.pair && this.state === "falling") {
+        const cells = this.pairCells(this.pair);
+        for (let i = 0; i < 2; i++) {
+          const [x, y] = cells[i];
+          if (y >= HIDDEN) this.drawPuyo(ctx, x, y - HIDDEN, this.pair.colors[i], CELL, false);
+        }
+      }
+
+      // next preview: child on top, axis below
+      const nctx = this.nextCanvas.getContext("2d");
+      nctx.clearRect(0, 0, this.nextCanvas.width, this.nextCanvas.height);
+      for (let q = 0; q < 2 && q < this.queue.length; q++) {
+        const [a, b] = this.queue[q];
+        const cell = 32;
+        this.drawPuyo(nctx, 0.75, q * 2.2 + 0.1, b, cell, false);
+        this.drawPuyo(nctx, 0.75, q * 2.2 + 1.1, a, cell, false);
+      }
+
+      this.scoreEl.textContent = this.score;
+      this.chainEl.textContent = this.bestChain;
+      this.incomingEl.textContent = this.incoming > 0 ? "⚠ " + this.incoming : "";
+    },
+  };
+}
+
+// ------------------------------------------------------------ networking ----
+
+const net = {
+  peer: null,
+  conn: null,
+  online: false,
+  send(msg) {
+    if (this.conn && this.conn.open) this.conn.send(msg);
+  },
+};
+
+const WASD = { left: "KeyA", right: "KeyD", rot: "KeyW", down: "KeyS" };
+const ARROWS = { left: "ArrowLeft", right: "ArrowRight", rot: "ArrowUp", down: "ArrowDown" };
+
+const P1_IDS = { board: "p1Board", next: "p1Next", score: "p1Score", chain: "p1Chain", incoming: "p1Incoming" };
+const P2_IDS = { board: "p2Board", next: "p2Next", score: "p2Score", chain: "p2Chain", incoming: "p2Incoming" };
+
+let players = [];
+let localPlayer = null;
+
+const $ = id => document.getElementById(id);
+
+function setupLocal() {
+  const p1 = makePuyo("PLAYER 1", P1_IDS, [WASD]);
+  const p2 = makePuyo("PLAYER 2", P2_IDS, [ARROWS]);
+  p1.opponent = p2;
+  p2.opponent = p1;
+  players = [p1, p2];
+  localPlayer = null;
+  net.online = false;
+  startGame();
+}
+
+function setupOnline() {
+  const you = makePuyo("YOU", P1_IDS, [WASD, ARROWS]);
+  const friend = makePuyo("YOUR FRIEND", P2_IDS, []);
+  you.opponent = friend;
+  friend.opponent = you;
+  players = [you, friend];
+  localPlayer = you;
+  net.online = true;
+  $("p1Title").textContent = "YOU";
+  $("p2Title").textContent = "YOUR FRIEND";
+  $("p1Controls").innerHTML = "<kbd>WASD</kbd> or <kbd>Arrow keys</kbd>";
+  $("p2Controls").innerHTML = "&nbsp;";
+  startGame();
+}
+
+function startGame() {
+  $("lobby").classList.remove("show");
+  started = true;
+  restart();
+}
+
+function restart() {
+  gameOver = false;
+  $("overlay").classList.remove("show");
+  for (const p of players) p.reset();
+}
+
+function handleMessage(msg) {
+  const friend = localPlayer ? localPlayer.opponent : null;
+  if (!friend) return;
+  if (msg.type === "state") friend.applySnapshot(msg.snapshot);
+  if (msg.type === "attack") localPlayer.incoming += msg.points;
+  if (msg.type === "dead") { friend.alive = false; friend.state = "dead"; declareWinner(friend); }
+  if (msg.type === "restart") restart();
+}
+
+function wireConnection(conn) {
+  net.conn = conn;
+  conn.on("data", handleMessage);
+  conn.on("close", () => {
+    if (started) {
+      $("subtitle").textContent = "⚠ Your friend disconnected. Refresh to start a new game.";
+    }
+  });
+}
+
+function hostGame() {
+  $("lobbyButtons").style.display = "none";
+  $("lobbyStatus").textContent = "Setting up room…";
+  const roomId = "puyo-" + Math.random().toString(36).slice(2, 10);
+  net.peer = new Peer(roomId);
+  net.peer.on("open", () => {
+    const link = location.origin + location.pathname + "?room=" + roomId;
+    $("inviteLink").value = link;
+    $("hostArea").classList.add("show");
+    $("lobbyStatus").textContent = "Waiting for your friend to join…";
+    if (location.protocol === "file:") {
+      $("lobbyStatus").textContent = "⚠ This page is opened from a local file — the link only works once the game is hosted online.";
+    }
+  });
+  net.peer.on("connection", conn => {
+    wireConnection(conn);
+    conn.on("open", () => setupOnline());
+  });
+  net.peer.on("error", err => {
+    $("lobbyStatus").textContent = "⚠ Connection error: " + err.type;
+  });
+}
+
+function joinGame(roomId) {
+  $("lobbyButtons").style.display = "none";
+  $("lobbyStatus").textContent = "Joining your friend's game…";
+  net.peer = new Peer();
+  net.peer.on("open", () => {
+    const conn = net.peer.connect(roomId, { reliable: true });
+    wireConnection(conn);
+    conn.on("open", () => setupOnline());
+  });
+  net.peer.on("error", err => {
+    $("lobbyStatus").textContent = err.type === "peer-unavailable"
+      ? "⚠ Room not found — ask your friend for a fresh link."
+      : "⚠ Connection error: " + err.type;
+  });
+}
+
+// stream your board to your friend
+setInterval(() => {
+  if (net.online && started && localPlayer) {
+    net.send({ type: "state", snapshot: localPlayer.snapshot() });
+  }
+}, 80);
+
+$("btnLocal").addEventListener("click", setupLocal);
+$("btnHost").addEventListener("click", hostGame);
+$("btnCopy").addEventListener("click", () => {
+  const input = $("inviteLink");
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    $("btnCopy").textContent = "Copied!";
+    setTimeout(() => { $("btnCopy").textContent = "Copy"; }, 1500);
+  });
+});
+
+const roomParam = new URLSearchParams(location.search).get("room");
+if (roomParam) joinGame(roomParam);
+
+// ------------------------------------------------------------- main loop ----
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(now - last, 100);
+  last = now;
+  if (started && !gameOver) for (const p of players) p.update(dt);
+  if (started) for (const p of players) p.draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
