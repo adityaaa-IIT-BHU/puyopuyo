@@ -23,6 +23,7 @@
 **TL;DR:** Build **Tsugite (継手)** — an AI-native company that rescues Japan's mid-market from dying core systems (IBM i/AS400, オフコン, VB6-era) with a three-stage ladder: a ¥1.5–3M AI-generated system "Anatomy" (the sales wedge), fixed-price verified migration at roughly a third of SIer quotes (the revenue engine), and permanent hosted operation at ¥300–600K/month (the compounding ARR that makes it a venture-scale company rather than a dev shop). Demand is scheduled by published end-of-life dates (Hitachi 2027/2034, Fujitsu 2030/2035) and by the retirement arithmetic of the engineers who maintain these systems; the incumbent industry is priced and staffed such that it cannot follow; and adversarial research found no funded AI-native competitor in the tier. Weighted score 8.10/10 vs 7.20 for the runner-up. Estimated odds: 90% to $100K ARR, 70% to $1M, 30–35% to $10M, 3–5% to unicorn — with an unusually cheap kill-switch: the core market assumption is testable for under ¥2M in eight weeks.
 
 ---
+
 # PHASE 1 — Structural Research: The Ground Truth
 
 Before generating a single idea, here is the factual terrain as of mid-2026. Every number below is sourced (publication, year). This section matters because the winning idea must sit on top of an *irreversible structural force*, not a trend.
@@ -91,6 +92,7 @@ Ruled out:
 - Tool-layer plays under hyperscaler platforms (legacy-migration tooling).
 - Horizontal SME back-office AI (freee and MoneyForward are absorbing it with agent strategies; LayerX owns spend).
 - Anything where the moat is "we called the API first."
+
 ## 1.8 Phase 1b — Deep verification: the foreign-labor structural break
 
 Because this force underpins several candidate ideas, we verified it adversarially rather than taking the bull case on faith.
@@ -112,6 +114,7 @@ Because this force underpins several candidate ideas, we verified it adversarial
 - An AI entrant already moved: Linc's "Global Hub Talent" (launching Jan 2026, per Nikkei) auto-generates immigration documents and targets 40–50K companies.
 
 **Net read:** the *flow of workers* is one of the most durable growth curves in Japan (the demographic arithmetic gives no alternative), but the *compliance-form-filling software* layer around it is a commodity trap. Any winning idea here must capture the **service fee (¥28K/worker/month), not the software fee (¥1–3K)** — or must own a workflow the government will never nationalize. This distinction drives the Phase 3 verdicts.
+
 # PHASE 2 — Idea Generation: 34 Candidates
 
 Rules followed: no idea rejected at this stage; each idea states the buyer, the wedge, and the structural force it rides. Ideas marked ⚡ ride a regulatory forcing function; 👥 ride demographics; 🔓 ride an AI capability unlock.
@@ -160,6 +163,7 @@ Plus three deliberately-global ideas generated to test whether Japan is even the
 | G1 | Global AI test-harness generator for legacy codebases (dev tool) | Distribution from Japan is a handicap; hyperscalers loom |
 | G2 | Deel-for-Asian-blue-collar-migration (Vietnam/Indonesia/Philippines → Japan/Korea/Taiwan rails) | Enormous, but origin-country recruiting is a regulatory and ethical minefield |
 | G3 | Agentic back-office for aging-society SMBs, built in Japan, sold to Korea/Taiwan/Germany next | This is a *sequencing strategy*, not a single product — noted for Phase 5 |
+
 # PHASE 3 — Destruction
 
 Every idea gets attacked with the same weapons: Why will this fail? Why has nobody won? Why now? Which incumbent kills it? Is AI necessary or is this a feature? Can two people build the MVP in under two months? Is there willingness to pay (WTP)? Can a hyperscaler or a YC batch kill it? What hidden complexity is lurking?
@@ -245,6 +249,7 @@ Verdicts: ☠️ KILLED (fatal flaw) / 🩸 WOUNDED (survives only in a modified
 - ☠️ Killed outright: 22 (ideas 1, 3, 5, 8, 9, 10, 11, 12, 13, 16, 17, 19, 20, 23, 24, 26, 28, 29, 30, 32, 34, G1)
 - 🩸 Wounded/merged into survivors: 7 (6→18, 14→2, 22→2, 25→2, 27→2, 31, 33→2-channel, G2→2-vision)
 - ✅ Through to Phase 4: **#2 (AI-native foreign-worker support company)**, **#18 (manufacturing QA-doc AI, dark horse)**, plus the three Phase 3b deferrals: **#4 (mid-market legacy modernization)**, **#7 (construction estimation AI)**, **#15 (hotel ops AI)**, **#21 (subsidy copilot)**.
+
 # PHASE 3b — Closing the deferred verdicts (final research pass)
 
 **#7 Construction estimation AI — ☠️ KILLED.** The exact wedge (PDF blueprint → symbol recognition → quantity takeoff → estimate) is already served from below and above. Below: incumbent takeoff software at **¥3,800/month** (アークシステム ヒロイくんIII), ナカシマ「拾いの匠AI」(41→15 min takeoffs), Panasonic's AI takeoff (2024). Above: **H2Corporation's AI積算** — the identical product, 99%-accuracy claims, ¥310M raised then a pre-Series A extension **led by NEA (Dec 2025)**, distributed by 大塚商会, now scaling into the US; 燈 (Akari), the construction-specialist LLM company, took ¥5B from Mitsubishi Electric at a **¥105.1B valuation**; KKG claimed the interior-fitout vertical (2025); CraftBank raised ¥3.8B with ¥400B of quotes on-platform. Two founders arriving in 2026 are the fourth-funded team into a wedge with a ¥3,800/month price anchor. Dead.
@@ -293,7 +298,7 @@ Scoring notes (the three decisive gaps):
 2. **Speed to revenue (8 vs 5).** #4's first dollar is a ¥1.5–3M assessment engagement closeable in weeks from a warm intro. #2's first dollar requires RSO registration (months), staff, and per-worker fees of ~¥25K/month — hundreds of workers before the revenue is even visible.
 3. **Willingness to pay (9 vs 8, but different quality).** #4's buyer faces a dated existential deadline with a ¥80–200M SIer alternative (or a "we can't take the project" rejection); paying ¥30–60M to escape is the *cheap* option. #2's payers are cost-sensitive intermediaries — real money, but fought for ¥1,000 at a time.
 
-#2 wins on market romance (the demographic river) and #18 never overcomes its distribution problem. The gap between 8.10 and 7.20 is not "nearly tied."
+Idea #2 wins on market romance (the demographic river) and #18 never overcomes its distribution problem. The gap between 8.10 and 7.20 is not "nearly tied."
 
 ---
 
@@ -306,6 +311,7 @@ Scoring notes (the three decisive gaps):
 **The business model in one line:** *Assess for ¥2M → migrate fixed-price for ¥30–60M → host and evolve for ¥300–600K/month forever.* The projects are the customer-acquisition channel; the hosted platform is the company. Ten years out, Tsugite is not a dev shop — it is the operator of record for hundreds of Japanese mid-market core systems, compounding ARR like a vertical Constellation Software where AI, not acquisition capital, is the accumulation engine.
 
 **Runner-up (documented, not tied):** Idea #2, the AI-native foreign-worker support company. It rides the single most inevitable force in the Japanese economy and its April 2027 regulatory demolition window is real. For a founding team that included a Vietnamese- or Indonesian-speaking operator, it would likely *win*. It is written up in Appendix A so it can be revisited if the founders' circumstances change.
+
 ---
 
 # DEEP DIVE: TSUGITE (継手) — The AI-Native Modernization Company
@@ -400,6 +406,7 @@ All yen figures annualized; sources per Phase 1/3b research.
 4. **The incumbents' hands are tied by their own P&L.** 人月 pricing cannot chase fixed-price AI delivery down-market without self-destruction, and the enterprise backlog (¥12T cliff + 790K engineer shortfall) guarantees they stay busy elsewhere through the 2020s.
 5. **Government tailwind without government dependence.** METI's cliff campaign and the 2025 Legacy Modernization Committee legitimize the purchase conversation; the AI推進法 (Sept 2025) removes regulatory drag on AI-delivered services. But unlike subsidy-driven markets (see the killed care-records idea), no budget line needs to exist for our customer to buy — their motive is survival.
 6. **Why didn't this already happen?** Because the three required ingredients never coexisted: (a) engineers who could wield frontier coding agents at expert level (a 2024+ species), (b) willingness to take fixed-price delivery risk on unglamorous 基幹システム (VC-backed talent historically chased consumer/SaaS), (c) Japanese-language mid-market sales DNA. This founding team is the coincidence.
+
 ## Product Vision
 
 ### The three-stage ladder
@@ -496,6 +503,7 @@ How two people actually build this, with Claude Code as the third-through-tenth 
  │ + web UI    │   compliance updates — Tsugite-operated, ¥300–600K/mo
  └─────────────┘
 ```
+
 ## Customer Journey
 
 ```
@@ -548,6 +556,7 @@ How two people actually build this, with Claude Code as the third-through-tenth 
 | P3 (yr 2) | Pattern library productization; second stack (VB6/Access); change-request pipeline; ISMS controls automation | Scales the factory beyond founder throughput |
 | P4 (yr 3+) | Semi-self-serve Anatomy (downmarket); SIer white-label console; English-language factory (global IBM i) | Expansion engines; premature before ~20 references |
 | Never | Generic AI chat UI; marketplace features; consumer anything; migration tooling sold as standalone SaaS | Phase 3 graveyard documents why (bloop.ai, $7.4M, stalled) |
+
 ## Moat — why this compounds instead of commoditizing
 
 Ranked by real-world strength, strongest first:
@@ -718,3 +727,4 @@ Preserved because it rides the economy's most inevitable force and its window is
 ## Appendix B — Source Basis & Verification Notes
 
 Compiled August 2026 from four commissioned research passes (Japan macro/labor/AI policy; foreign-worker regulatory ecosystem; competitive landscapes across care/legacy/voice; competitive landscapes across construction/subsidy/legacy-midmarket/hotel). All load-bearing claims carry named sources and years in-line. Items our research flagged UNVERIFIED and which were therefore *excluded from load-bearing use*: exact COBOL-engineer retirement counts (no official figure exists); IVRy's precise ARR/valuation; IBM i Japan installed base (5K vs 10K conflict — we used the range); Notes/Domino Japan installed base; the 47.2% failure rate is a 2018 survey (canonical but dated — treated as directional). Key facts were verified across independent sources where possible (e.g., Fujitsu 2030/2035 dates: Nikkei xTECH + Fujitsu's own commitment page). Fact-freshness caveat: SSW policy and AI-market facts move quarterly; re-verify caps, competitor funding, and EOL dates before fundraising use.
+
